@@ -5,4 +5,6 @@ venv/
 .env
 runs/
 .viz_cache/
-.DS_Store
+.DS_Store.venv/
+_samples/
+sim.log

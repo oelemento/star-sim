@@ -14,6 +14,10 @@ a worklist rather than a generated method.
 
 ## What exists today
 
+Setup: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`, then
+`.venv/bin/python app.py` / `.venv/bin/python -m pytest` (53 tests pass on Python
+3.14 / pylabrobot 0.2.1; `.venv/` is gitignored).
+
 A FastAPI app with an SSE event stream, a three.js deck visualizer, and an LLM
 tool-calling agent driving a simulated STARlet. Run it with `python app.py`
 (opens a browser on port 8000).
@@ -39,8 +43,15 @@ star_sim/
   primitives.py   transfer() and mix()
   tip_manager.py  per-tip allocation from the rack
   plate_map.py    compound/cell identity and concentration per well
-tests/            pytest; `pytest` at the repo root runs them
-_samples/         real Hamilton method exports (see below) — not used by any code
+tests/            pytest; `pytest` at the repo root runs them. Only
+                  test_channels.py and test_primitives.py exist; nothing covers
+                  run_scripted(), agent dispatch, or app routes.
+_samples/         real Hamilton method exports (see below) — local only: removed
+                  from git history and gitignored, but the Venus findings below
+                  were derived from these files. Not used by any code.
+prompts/          example natural-language prompts (serial_dilution.md)
+static/           app.html (render template + inlined frames), app.css, app.js
+_archive/         pre-FastAPI scripts, kept for reference
 ```
 
 ### The operation model
@@ -142,6 +153,13 @@ appeared to be.
 instruction file — a lookup of drug-combination codes to wells (`1. ABCD -> A1`).
 It gets compiled into the worklist; Venus never reads it.
 
+## Current priority
+
+Make a prototype that is genuinely useful to a wetlab biologist. The owner will
+hand-verify the current state first, then feature work proceeds toward that goal;
+worklist export below is the main route to it. Known gaps: no run persistence,
+no test coverage of the agent/app layers.
+
 ## Next milestone: worklist export
 
 Emit a run as a worklist matching the schema above. The per-well revamp was the
@@ -149,8 +167,10 @@ prerequisite: a scheduled `Move` already *is* a worklist row group (source well,
 target well, volume), so the projection is 1:1 rather than a lossy ×8 fan-out.
 
 `LiveCapture.record_step()` already persists the raw tool `args` on each frame,
-so a saved run is self-describing and can be exported without replaying the
-simulation.
+so a run is self-describing. **Caveat:** frames currently exist only in memory
+and inlined into `static/app.html`; nothing writes a standalone run file yet.
+Persisting runs (e.g. JSON under `runs/`, already gitignored) is a prerequisite
+for export-without-replay.
 
 Two things will not be expressible and should surface as warnings, not be
 dropped: `propose_prime` (a declaration of starting contents, not a robot action
