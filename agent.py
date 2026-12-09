@@ -522,7 +522,7 @@ _PROVIDER_DEFAULTS: dict[str, dict] = {
     "groq":       {"model": "openai/gpt-oss-120b", "base_url": "https://api.groq.com/openai/v1"},
     "ollama":     {"model": "llama3.1:8b",          "base_url": "http://localhost:11434/v1"},
     "moonshot":   {"model": "kimi-k2.6", "base_url": "https://api.moonshot.ai/v1"},
-    "openrouter": {"model": "moonshotai/kimi-k2",   "base_url": "https://openrouter.ai/api/v1"},
+    "openrouter": {"model": "nvidia/nemotron-3-ultra-550b-a55b:free",   "base_url": "https://openrouter.ai/api/v1"},
 }
 
 _PROVIDER_ENV_KEYS: dict[str, str] = {
